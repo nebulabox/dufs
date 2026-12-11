@@ -230,7 +230,9 @@ fn check_addrs(args: &Args) -> Result<(Vec<BindAddr>, Vec<BindAddr>)> {
         .iter()
         .any(|a| matches!(a, BindAddr::IpAddr(ip) if ip.is_unspecified()));
     let (ipv4_addrs, ipv6_addrs) = if has_unspecified {
-        interface_addrs()?
+        // Tolerate failure to list interfaces (e.g. restricted containers
+        // that deny getifaddrs); the list is only used for display.
+        interface_addrs().unwrap_or_default()
     } else {
         (vec![], vec![])
     };
